@@ -1,0 +1,87 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  password  String   // Хэшированный пароль
+  role      String   @default("DISPATCHER") // ADMIN, DISPATCHER
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Client {
+  id            String   @id @default(cuid())
+  name          String
+  inn           String   @unique // ИНН для идентификации компании
+  contactPerson String?
+  phone         String?
+  email         String?
+  address       String?
+  orders        Order[]
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Driver {
+  id            String   @id @default(cuid())
+  name          String
+  licenseNumber String   @unique // Номер ВУ
+  phone         String
+  status        String   @default("AVAILABLE") // AVAILABLE, ON_TRIP, SICK, FIRED
+  truckId       String?  @unique
+  truck         Truck?   @relation(fields: [truckId], references: [id])
+  orders        Order[]
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Truck {
+  id           String   @id @default(cuid())
+  brand        String
+  model        String
+  licensePlate String   @unique // Гос. номер
+  capacity     Float    // Грузоподъемность в тоннах
+  volume       Float    // Объем кузова в кубах
+  status       String   @default("AVAILABLE") // AVAILABLE, ON_TRIP, MAINTENANCE
+  driver       Driver?
+  orders       Order[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Order {
+  id               String    @id @default(cuid())
+  orderNumber      String    @unique // Номер заявки (например, ORD-0001)
+  
+  clientId         String
+  client           Client    @relation(fields: [clientId], references: [id])
+  
+  driverId         String?
+  driver           Driver?   @relation(fields: [driverId], references: [id])
+  
+  truckId          String?
+  truck            Truck?    @relation(fields: [truckId], references: [id])
+  
+  origin           String    // Адрес погрузки (Точка А)
+  destination      String    // Адрес выгрузки (Точка Б)
+  distance         Float?    // Расстояние в км
+  
+  cargoDescription String    // Описание груза
+  weight           Float     // Вес груза в тоннах
+  price            Float     // Стоимость перевозки
+  
+  status           String    @default("PENDING") // PENDING, IN_PROGRESS, COMPLETED, CANCELLED
+  
+  departureDate    DateTime? // Дата отправления
+  arrivalDate      DateTime? // Дата прибытия
+  
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+}
