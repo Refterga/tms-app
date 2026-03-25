@@ -4,6 +4,7 @@ generator client {
 
 datasource db {
   provider = "sqlite"
+  url      = "file:./dev.db"
 }
 
 model User {
@@ -11,7 +12,7 @@ model User {
   email     String   @unique
   name      String?
   password  String   // Хэшированный пароль
-  role      String   @default("DISPATCHER") // ADMIN, DISPATCHER
+  role      String   @default("OPERATOR") // Роли: ADMIN (Полный доступ), OPERATOR (Заявки/Клиенты), LOGISTICIAN (Транспорт/Маршруты), ACCOUNTANT (Финансы/Отчеты)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -84,4 +85,28 @@ model Order {
   
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
+}
+
+/// Атомарный счётчик номеров заявок (одна строка id = 1)
+model OrderSequence {
+  id         Int @id @default(1)
+  nextNumber Int @default(0)
+}
+
+/// Реквизиты перевозчика для печати и настроек (singleton: id = "default")
+model CompanySettings {
+  id            String   @id @default("default")
+  companyName   String
+  legalAddress  String?
+  inn           String?
+  kpp           String?
+  companyEmail  String?
+  phone         String?
+  directorTitle String?
+  directorName  String?
+  bankName      String?
+  bankAccount   String?
+  corrAccount   String?
+  bik           String?
+  updatedAt     DateTime @updatedAt
 }
